@@ -6,7 +6,7 @@ services:
     plan: free
     root: server
     buildCommand: npm install
-    startCommand: npm start
+    startCommand: node server.js
     envVars:
       - key: MONGODB_URI
         scope: build,runtime
