@@ -4,7 +4,7 @@ services:
     runtime: node
     region: ohio
     plan: free
-    root: Backend/server
+    root: server
     buildCommand: npm install
     startCommand: npm start
     envVars:
