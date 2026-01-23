@@ -4,9 +4,8 @@ services:
     runtime: node
     region: ohio
     plan: free
-    root: server
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: npm start
     envVars:
       - key: MONGODB_URI
         scope: build,runtime
