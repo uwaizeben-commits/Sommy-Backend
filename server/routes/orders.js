@@ -1,13 +1,17 @@
 import express from 'express';
 import Order from '../models/Order.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken, authorizeAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // Create order
 router.post('/', authenticateToken, async (req, res) => {
   try {
-    const { products, totalPrice, shippingAddress, paymentMethod } = req.body;
+    const { products, totalPrice, shippingAddress, paymentMethod, email, phone } = req.body;
+
+    if (!products || !totalPrice || !shippingAddress || !paymentMethod) {
+      return res.status(400).json({ error: 'Missing required order information' });
+    }
 
     const order = new Order({
       user: req.user.id,
@@ -15,12 +19,22 @@ router.post('/', authenticateToken, async (req, res) => {
       totalPrice,
       shippingAddress,
       paymentMethod,
+      email,
+      phone,
+      status: 'pending', // New orders start as pending
     });
 
     await order.save();
     await order.populate('products.product');
 
-    res.status(201).json(order);
+    // TODO: Send email notification to admin and customer
+    console.log('✓ Order created:', order._id);
+    console.log('Admin receives this order for processing');
+
+    res.status(201).json({
+      message: 'Order placed successfully',
+      order,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -34,6 +48,23 @@ router.get('/', authenticateToken, async (req, res) => {
       .sort({ createdAt: -1 });
 
     res.json(orders);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get all orders (Admin only)
+router.get('/admin/all', authenticateToken, authorizeAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate('products.product')
+      .populate('user', 'firstName lastName email')
+      .sort({ createdAt: -1 });
+
+    res.json({
+      orders,
+      total: orders.length,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

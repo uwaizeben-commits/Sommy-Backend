@@ -67,8 +67,13 @@ router.get('/', async (req, res) => {
         currentPage: page,
       });
     } catch (dbError) {
-      // Fallback to mock data
+      // Fallback to mock data - combine hardcoded and dynamically added products
       let products = mockProducts;
+      
+      // Add products from global.mockDB
+      if (global.mockDB && global.mockDB.products) {
+        products = [...products, ...global.mockDB.products];
+      }
       
       if (category) {
         products = products.filter(p => p.category.toLowerCase() === category.toLowerCase());
